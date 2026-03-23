@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POWE TEC - Servicio Técnico Especializado</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+            min-height: 100vh;
+        }
+        
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .brand-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .brand-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+        
+        .error-card {
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+        
+        .error-card:hover {
+            border-left-color: #0ea5e9;
+            transform: translateX(5px);
+        }
+        
+        .slide-in {
+            animation: slideIn 0.4s ease-out forwards;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .solution-box {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            border-left: 4px solid #0ea5e9;
+        }
+        
+        .severity-high { border-left-color: #dc2626; }
+        .severity-medium { border-left-color: #d97706; }
+        .severity-low { border-left-color: #059669; }
+        
+        .btn-back {
+            background: linear-gradient(135deg, #0f172a 0%, #1e40af 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-back:hover {
+            transform: translateX(-3px);
+            box-shadow: 0 10px 20px rgba(30, 64, 175, 0.3);
+        }
+        
+        .hidden-section {
+            display: none;
+        }
+        
+        .active-section {
+            display: block;
+        }
+
+        .gold-accent {
+            color: #d97706;
+        }
+
+        .header-gradient {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+        }
+    </style>
+<base target="_blank">
+</head>
+<body class="antialiased">
+
+    <!-- Header -->
+    <header class="glass-panel sticky top-0 z-50 shadow-lg border-b-2 border-amber-500">
+        <div class="container mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-slate-800 to-blue-900 rounded-lg flex items-center justify-center text-amber-400 font-bold text-xl border border-amber-500/30">
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-slate-800">POWE TEC</h1>
+                    <p class="text-xs text-slate-600">Diagnóstico Inteligente</p>
+                </div>
+            </div>
+            <div class="text-sm text-slate-600 hidden sm:block">
+                <i class="fas fa-headset mr-2 text-amber-600"></i>Soporte Técnico 24/7
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8 max-w-6xl">
+
+        <!-- Sección 1: Selección de Marca -->
+        <section id="brandSection" class="active-section">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl md:text-4xl font-bold text-white mb-4 drop-shadow-lg">
+                    Seleccione la Marca
+                </h2>
+                <p class="text-slate-300 text-lg">Elija el fabricante de su lavadora para ver los códigos de error</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="brandGrid">
+                <!-- Las marcas se generarán dinámicamente -->
+            </div>
+        </section>
+
+        <!-- Sección 2: Lista de Errores -->
+        <section id="errorSection" class="hidden-section">
+            <div class="glass-panel rounded-2xl p-6 mb-6 shadow-2xl">
+                <div class="flex items-center justify-between mb-6">
+                    <div class="flex items-center space-x-4">
+                        <button onclick="goBackToBrands()" class="btn-back text-white px-6 py-3 rounded-full font-semibold flex items-center space-x-2 shadow-lg">
+                            <i class="fas fa-arrow-left"></i>
+                            <span>Volver a Marcas</span>
+                        </button>
+                        <div class="hidden sm:block">
+                            <h2 id="currentBrandTitle" class="text-2xl font-bold text-slate-800"></h2>
+                            <p class="text-slate-600">Códigos de Error y Soluciones</p>
+                        </div>
+                    </div>
+                    <div id="brandIconDisplay" class="text-4xl text-slate-400"></div>
+                </div>
+
+                <div class="sm:hidden mb-4">
+                    <h2 id="currentBrandTitleMobile" class="text-xl font-bold text-slate-800"></h2>
+                </div>
+
+                <div id="errorList" class="space-y-4">
+                    <!-- Los errores se generarán dinámicamente -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección 3: Detalle de Solución -->
+        <section id="solutionSection" class="hidden-section">
+            <div class="glass-panel rounded-2xl p-6 md:p-8 shadow-2xl max-w-4xl mx-auto">
+                <button onclick="goBackToErrors()" class="btn-back text-white px-6 py-3 rounded-full font-semibold flex items-center space-x-2 mb-6 shadow-lg">
+                    <i class="fas fa-arrow-left"></i>
+                    <span>Volver a Errores</span>
+                </button>
+
+                <div id="solutionContent" class="fade-in">
+                    <!-- El contenido de la solución se generará dinámicamente -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-12 text-center text-slate-400 pb-8">
+        <p class="text-sm">© 2026 POWE TEC - Servicio Técnico Especializado</p>
+        <p class="text-xs mt-2 text-slate-500">Desarrollado por <span class="text-amber-500 font-semibold">Bryan.G</span></p>
+    </footer>
+
+    <script>
+        // Base de datos de marcas y errores
+        const database = {
+            "LG": {
+                icon: "fa-signature",
+                color: "from-slate-700 to-slate-900",
+                errors: [
+                    {
+                        code: "IE",
+                        title: "Error de Entrada de Agua",
+                        severity: "medium",
+                        description: "La lavadora no detecta el llenado de agua en el tiempo establecido.",
+                        causes: ["Grifo de agua cerrado", "Filtro de entrada de agua obstruido", "Presión de agua insuficiente", "Válvula de agua defectuosa"],
+                        solutions: ["Verifique que el grifo de agua esté completamente abierto", "Limpie el filtro de entrada de agua (ubicado en la parte trasera)", "Compruebe la presión del agua (debe ser entre 0.5 y 8 bar)", "Inspeccione la válvula de agua con un multímetro"],
+                        parts: "Válvula de agua 5220FR2006H"
+                    },
+                    {
+                        code: "OE",
+                        title: "Error de Drenaje",
+                        severity: "high",
+                        description: "El agua no drena correctamente después de 10 minutos.",
+                        causes: ["Manguera de drenaje obstruida o doblada", "Filtro de bomba de drenaje tapado", "Bomba de drenaje defectuosa", "Altura de instalación incorrecta"],
+                        solutions: ["Desobstruya y enderece la manguera de drenaje", "Limpie el filtro de la bomba (panel frontal inferior)", "Verifique que la bomba de drenaje gire libremente", "Asegúrese que la manguera no esté más de 1 metro de altura"],
+                        parts: "Bomba de drenaje 4681EA2001T"
+                    },
+                    {
+                        code: "UE",
+                        title: "Desbalanceo de Carga",
+                        severity: "low",
+                        description: "La carga está desbalanceada después de 3 intentos de centrifugado.",
+                        causes: ["Ropa distribuida desigualmente", "Cantidad insuficiente de ropa", "Nivelación incorrecta de la lavadora", "Amortiguadores desgastados"],
+                        solutions: ["Redistribuya la ropa manualmente", "Agregue más prendas si lava pocas piezas", "Ajuste las patas niveladoras", "Verifique los amortiguadores si el problema persiste"],
+                        parts: "Amortiguador 383EER3001G"
+                    },
+                    {
+                        code: "DE",
+                        title: "Error de Puerta",
+                        severity: "medium",
+                        description: "La puerta no cierra o no se detecta cerrada correctamente.",
+                        causes: ["Objetos obstruyendo el cierre", "Cerradura de puerta defectuosa", "Cableado de puerta dañado", "Tarjeta de control no detecta señal"],
+                        solutions: ["Verifique que no haya ropa atorada en la puerta", "Inspeccione el cierre de la puerta", "Revise la continuidad del switch de puerta", "Mida resistencia del electroimán: 1500-1800 ohms"],
+                        parts: "Switch de puerta EBF49827801"
+                    },
+                    {
+                        code: "FE",
+                        title: "Sobrellenado de Agua",
+                        severity: "high",
+                        description: "El nivel de agua excede el límite permitido.",
+                        causes: ["Válvula de agua atascada abierta", "Switch de presión defectuoso", "Tubo de presión desconectado", "Tarjeta de control defectuosa"],
+                        solutions: ["Cierre el grifo de agua inmediatamente", "Verifique la válvula de agua", "Reemplace el switch de presión", "Revise conexiones del tubo de presión"],
+                        parts: "Switch de presión 6601ER1006A"
+                    },
+                    {
+                        code: "PE",
+                        title: "Error de Presión",
+                        severity: "medium",
+                        description: "El sensor de presión no detecta el nivel correcto.",
+                        causes: ["Tubo de presión obstruido", "Cámara de presión sucia", "Switch de presión defectuoso", "Conexiones sueltas"],
+                        solutions: ["Limpie el tubo de presión", "Desmonte y limpie la cámara de presión", "Reemplace el switch de presión", "Revise todas las conexiones eléctricas"],
+                        parts: "Presostato 6501EA1001R"
+                    },
+                    {
+                        code: "LE",
+                        title: "Error de Bloqueo",
+                        severity: "medium",
+                        description: "El tambor no puede girar libremente.",
+                        causes: ["Sobrecarga de ropa", "Motor atascado", "Objeto extraño en el tambor", "Rodamientos desgastados"],
+                        solutions: ["Reduzca la carga de ropa", "Gire manualmente el tambor", "Retire objetos extraños", "Verifique los rodamientos"],
+                        parts: "Rodamiento 4280FR4048L"
+                    },
+                    {
+                        code: "TE",
+                        title: "Error de Temperatura",
+                        severity: "medium",
+                        description: "No se alcanza la temperatura programada.",
+                        causes: ["Resistencia calefactora dañada", "Termistor defectuoso", "Válvula de agua caliente cerrada", "Cableado suelto"],
+                        solutions: ["Mida resistencia de la resistencia (20-40 ohms)", "Verifique termistor (10K ohms a 25°C)", "Abra válvula de agua caliente", "Revise conexiones eléctricas"],
+                        parts: "Resistencia 5301ER1001A"
+                    },
+                    {
+                        code: "CE",
+                        title: "Error de Comunicación",
+                        severity: "high",
+                        description: "Fallo en la comunicación entre tarjetas.",
+                        causes: ["Cable de comunicación dañado", "Tarjeta display defectuosa", "Tarjeta principal dañada", "Interferencia eléctrica"],
+                        solutions: ["Revise cable de comunicación", "Reemplace tarjeta display", "Reemplace tarjeta principal", "Verifique toma de tierra"],
+                        parts: "Tarjeta display EBR74798603"
+                    },
+                    {
+                        code: "AE",
+                        title: "Error de Apagado Automático",
+                        severity: "low",
+                        description: "La lavadora se apaga inesperadamente.",
+                        causes: ["Sobrecalentamiento", "Voltaje inestable", "Protección térmica activada", "Ventilación insuficiente"],
+                        solutions: ["Deje enfriar 30 minutos", "Use estabilizador de voltaje", "Verifique ventilación del equipo", "Limpie filtros de aire"],
+                        parts: "Termostato 6931EL3003C"
+                    },
+                    {
+                        code: "dE1",
+                        title: "Error de Puerta - No Cierra",
+                        severity: "medium",
+                        description: "La puerta no cierra correctamente.",
+                        causes: ["Mecanismo de cierre dañado", "Bisagras desgastadas", "Marco deformado", "Switch de puerta defectuoso"],
+                        solutions: ["Lubrique el mecanismo", "Ajuste o reemplace bisagras", "Verifique alineación del marco", "Reemplace switch de puerta"],
+                        parts: "Bisagra 4774ER2005A"
+                    },
+                    {
+                        code: "dE2",
+                        title: "Error de Puerta - No Abre",
+                        severity: "medium",
+                        description: "La puerta no abre después del ciclo.",
+                        causes: ["Electroimán atascado", "Nivel de agua residual", "Temperatura alta", "Mecanismo bloqueado"],
+                        solutions: ["Espere enfriamiento", "Drene agua residual manualmente", "Verifique electroimán", "Force el desbloqueo manual"],
+                        parts: "Electroimán 6601ER1005B"
+                    },
+                    {
+                        code: "bE",
+                        title: "Error de Balanceo",
+                        severity: "low",
+                        description: "Exceso de vibración durante el centrifugado.",
+                        causes: ["Patas niveladoras desajustadas", "Amortiguadores gastados", "Muelles de suspensión rotos", "Tambor desalineado"],
+                        solutions: ["Nivele la lavadora", "Reemplace amortiguadores", "Cambie muelles de suspensión", "Verifique rodamientos del tambor"],
+                        parts: "Amortiguador 4901ER2003A"
+                    },
+                    {
+                        code: "SE",
+                        title: "Error de Motor",
+                        severity: "high",
+                        description: "El motor no funciona correctamente.",
+                        causes: ["Tarjeta inverter dañada", "Motor quemado", "Encoder defectuoso", "Sobrecarga mecánica"],
+                        solutions: ["Reemplace tarjeta inverter", "Mida resistencia del motor", "Verifique señal del encoder", "Libere obstrucciones mecánicas"],
+                        parts: "Motor 4681EL1008A"
+                    },
+                    {
+                        code: "PF",
+                        title: "Corte de Energía",
+                        severity: "low",
+                        description: "Se detectó un corte de energía durante el ciclo.",
+                        causes: ["Fallo eléctrico externo", "Cable de alimentación suelto", "Protección eléctrica activada", "Picos de voltaje"],
+                        solutions: ["Reinicie el ciclo", "Verifique conexiones eléctricas", "Use estabilizador", "Verifique instalación eléctrica"],
+                        parts: "Cable de alimentación 6411ER1005K"
+                    }
+                ]
+            },
+            "Samsung": {
+                icon: "fa-circle-notch",
+                color: "from-blue-900 to-slate-800",
+                errors: [
+                    {
+                        code: "4E",
+                        title: "Error de Suministro de Agua",
+                        severity: "medium",
+                        description: "No se detecta entrada de agua después de 12 minutos.",
+                        causes: ["Válvulas de agua cerradas", "Mangueras de entrada dobladas", "Filtros de entrada sucios", "Sensor de presión defectuoso"],
+                        solutions: ["Abra completamente las válvulas de agua", "Enderece las mangueras de entrada", "Limpie los filtros de entrada", "Verifique el sensor de nivel de agua"],
+                        parts: "Sensor de presión DC96-01703A"
+                    },
+                    {
+                        code: "5E",
+                        title: "Problema de Drenaje",
+                        severity: "high",
+                        description: "El agua no se drena en 15 minutos.",
+                        causes: ["Obstrucción en el sistema de drenaje", "Bomba de desagüe bloqueada", "Tubo de presión obstruido", "Fallo en el sensor de nivel"],
+                        solutions: ["Verifique toda la línea de drenaje", "Limpie la bomba de desagüe y su filtro", "Sople el tubo de presión para desobstruir", "Reemplace el sensor de nivel si es necesario"],
+                        parts: "Bomba de desagüe DC31-00054A"
+                    },
+                    {
+                        code: "UE",
+                        title: "Carga Desbalanceada",
+                        severity: "low",
+                        description: "Imposible equilibrar la carga para centrifugar.",
+                        causes: ["Distribución irregular de la ropa", "Superficie inestable", "Suspensión dañada", "Rodamientos desgastados"],
+                        solutions: ["Pause y redistribuya la ropa", "Nivele la lavadora con burbuja", "Inspeccione los resortes de suspensión", "Verifique rodamientos si hay ruido"],
+                        parts: "Kit de suspensión DC97-16350C"
+                    },
+                    {
+                        code: "3E",
+                        title: "Error del Motor",
+                        severity: "high",
+                        description: "El motor no gira o gira irregularmente.",
+                        causes: ["Sobrecarga del motor", "Tarjeta inverter dañada", "Conexiones sueltas", "Motor quemado"],
+                        solutions: ["Reduzca la carga de ropa", "Verifique conexiones del motor", "Mida resistencia de bobinas del motor", "Reemplace tarjeta inverter si hay corto"],
+                        parts: "Tarjeta inverter DC92-01531C"
+                    },
+                    {
+                        code: "1E",
+                        title: "Error de Sensor de Presión",
+                        severity: "medium",
+                        description: "El sensor de nivel de agua no funciona correctamente.",
+                        causes: ["Tubo de presión desconectado", "Switch de presión defectuoso", "Obstrucción en la cámara", "Cableado dañado"],
+                        solutions: ["Conecte el tubo de presión", "Reemplace el switch", "Limpie la cámara de presión", "Revise el cableado"],
+                        parts: "Sensor de presión DC96-01703B"
+                    },
+                    {
+                        code: "8E",
+                        title: "Error de Velocidad",
+                        severity: "high",
+                        description: "El motor no alcanza la velocidad requerida.",
+                        causes: ["Carga excesiva", "Motor defectuoso", "Encoder dañado", "Tarjeta inverter fallando"],
+                        solutions: ["Reduzca la carga", "Verifique el motor", "Reemplace el encoder", "Reemplace tarjeta inverter"],
+                        parts: "Encoder DC31-00076A"
+                    },
+                    {
+                        code: "9E1",
+                        title: "Error de Voltaje Bajo",
+                        severity: "medium",
+                        description: "El voltaje de entrada está por debajo del mínimo.",
+                        causes: ["Problemas eléctricos externos", "Cableado deficiente", "Estabilizador defectuoso", "Conexiones sueltas"],
+                        solutions: ["Use un estabilizador", "Verifique instalación eléctrica", "Revise conexiones", "Contacte electricista"],
+                        parts: "Estabilizador recomendado"
+                    },
+                    {
+                        code: "9E2",
+                        title: "Error de Voltaje Alto",
+                        severity: "medium",
+                        description: "El voltaje de entrada excede el máximo permitido.",
+                        causes: ["Picos de voltaje", "Instalación eléctrica inadecuada", "Transformador defectuoso", "Tormenta eléctrica"],
+                        solutions: ["Use regulador de voltaje", "Verifique instalación", "Desconecte durante tormentas", "Instale protector de voltaje"],
+                        parts: "Regulador de voltaje"
+                    },
+                    {
+                        code: "HE",
+                        title: "Error de Calefacción",
+                        severity: "high",
+                        description: "El agua no se calienta correctamente.",
+                        causes: ["Resistencia quemada", "Termistor defectuoso", "Relé de calefacción dañado", "Cableado suelto"],
+                        solutions: ["Mida resistencia calefactora", "Verifique termistor", "Reemplace relé", "Revise conexiones"],
+                        parts: "Resistencia DC47-00006B"
+                    },
+                    {
+                        code: "HE1",
+                        title: "Sobrecalentamiento",
+                        severity: "high",
+                        description: "La temperatura del agua excede los límites seguros.",
+                        causes: ["Termistor cortocircuitado", "Relé atascado", "Tarjeta de control defectuosa", "Falta de agua"],
+                        solutions: ["Reemplace termistor", "Verifique relé", "Reemplace tarjeta control", "Verifique entrada de agua"],
+                        parts: "Termistor DC32-00007A"
+                    },
+                    {
+                        code: "bE1",
+                        title: "Error de Botón",
+                        severity: "low",
+                        description: "Un botón del panel está presionado permanentemente.",
+                        causes: ["Botón atascado", "Panel táctil dañado", "Humedad en el panel", "Tarjeta display defectuosa"],
+                        solutions: ["Libere el botón", "Seque el panel", "Reemplace panel táctil", "Reemplace tarjeta display"],
+                        parts: "Panel táctil DC92-01747A"
+                    },
+                    {
+                        code: "bE2",
+                        title: "Error de Comunicación Panel",
+                        severity: "medium",
+                        description: "Fallo en la comunicación entre panel y tarjeta principal.",
+                        causes: ["Cable de comunicación cortado", "Conectores oxidados", "Tarjeta display dañada", "Interferencia electromagnética"],
+                        solutions: ["Revise cable de comunicación", "Limpie conectores", "Reemplace tarjeta display", "Aleje fuentes de interferencia"],
+                        parts: "Cable de comunicación DC93-00316A"
+                    },
+                    {
+                        code: "CE",
+                        title: "Error de Comunicación General",
+                        severity: "high",
+                        description: "Error de comunicación entre componentes.",
+                        causes: ["Cableado dañado", "Tarjeta principal defectuosa", "Interferencia eléctrica", "Conexiones sueltas"],
+                        solutions: ["Revise todo el cableado", "Reemplace tarjeta principal", "Verifique toma de tierra", "Ajuste todas las conexiones"],
+                        parts: "Tarjeta principal DC92-01739A"
+                    },
+                    {
+                        code: "dE",
+                        title: "Error de Puerta",
+                        severity: "medium",
+                        description: "La puerta no cierra o no se detecta cerrada.",
+                        causes: ["Puerta mal cerrada", "Switch de puerta defectuoso", "Cableado cortado", "Mecanismo de cierre dañado"],
+                        solutions: ["Cierre bien la puerta", "Reemplace switch de puerta", "Revise cableado", "Lubrique mecanismo"],
+                        parts: "Switch de puerta DC64-00519B"
+                    },
+                    {
+                        code: "OE",
+                        title: "Desbordamiento",
+                        severity: "high",
+                        description: "Detección de desbordamiento de agua.",
+                        causes: ["Válvula atascada abierta", "Switch de presión defectuoso", "Tubo de presión desconectado", "Nivel de agua excesivo"],
+                        solutions: ["Cierre grifo de agua", "Reemplace válvula", "Conecte tubo de presión", "Verifique switch de presión"],
+                        parts: "Válvula de agua DC62-00214M"
+                    }
+                ]
+            },
+            "Whirlpool": {
+                icon: "fa-wind",
+                color: "from-slate-600 to-slate-800",
+                errors: [
+                    {
+                        code: "F1",
+                        title: "Error de Control Principal",
+                        severity: "high",
+                        description: "Fallo en la tarjeta de control o memoria EEPROM.",
+                        causes: ["Picos de voltaje", "Tarjeta de control dañada", "Conexiones sueltas", "Error de programación"],
+                        solutions: ["Desconecte 5 minutos para reset", "Verifique conexiones de la tarjeta", "Reemplace la tarjeta de control", "Verifique voltaje estable (120V/220V)"],
+                        parts: "Tarjeta de control W11116592"
+                    },
+                    {
+                        code: "F9",
+                        title: "Problema de Drenaje",
+                        severity: "medium",
+                        description: "El sistema no puede vaciar el agua correctamente.",
+                        causes: ["Bomba de drenaje obstruida", "Manguera de drenaje alta", "Switch de presión atascado", "Tubo de presión desconectado"],
+                        solutions: ["Acceda y limpie la bomba de drenaje", "Asegure manguera máx 96 pulgadas altura", "Sople tubo de presión hacia el switch", "Verifique conexión del tubo de presión"],
+                        parts: "Bomba de drenaje W10876600"
+                    },
+                    {
+                        code: "F5",
+                        title: "Error de Temperatura",
+                        severity: "medium",
+                        description: "La temperatura del agua no es la correcta.",
+                        causes: ["Termistor defectuoso", "Válvula de agua caliente cerrada", "Calentador dañado (si aplica)", "Conexiones sueltas"],
+                        solutions: ["Verifique resistencia del termistor (10K ohms a 25°C)", "Abra válvula de agua caliente", "Inspeccione elemento calefactor", "Revise cableado del sensor"],
+                        parts: "Termistor W10316760"
+                    },
+                    {
+                        code: "F7",
+                        title: "Error del Motor",
+                        severity: "high",
+                        description: "El sistema no detecta rotación del motor.",
+                        causes: ["Cinturón roto o flojo", "Motor quemado", "Tarjeta de control no envía señal", "Obstrucción mecánica"],
+                        solutions: ["Reemplace o ajuste la banda", "Verifique resistencia del motor", "Inspeccione tarjeta de control", "Gire manualmente el tambor"],
+                        parts: "Motor de lavadora W11026785"
+                    },
+                    {
+                        code: "F2",
+                        title: "Tecla Atascada",
+                        severity: "low",
+                        description: "Una tecla del panel está presionada permanentemente.",
+                        causes: ["Tecla atascada", "Panel táctil dañado", "Humedad en controles", "Tarjeta de interfaz defectuosa"],
+                        solutions: ["Libere la tecla atascada", "Seque el panel completamente", "Reemplace panel táctil", "Reemplace tarjeta de interfaz"],
+                        parts: "Panel táctil W11169099"
+                    },
+                    {
+                        code: "F3",
+                        title: "Error de Temperatura Agua",
+                        severity: "medium",
+                        description: "El sensor de temperatura no responde.",
+                        causes: ["Termistor abierto", "Cableado cortado", "Conexión suelta", "Tarjeta no lee señal"],
+                        solutions: ["Mida resistencia termistor", "Revise continuidad de cables", "Ajuste conectores", "Verifique tarjeta de control"],
+                        parts: "Termistor W11226784"
+                    },
+                    {
+                        code: "F6",
+                        title: "Error de Velocidad Motor",
+                        severity: "high",
+                        description: "El motor no alcanza la velocidad correcta.",
+                        causes: ["Carga desbalanceada", "Motor defectuoso", "Tacómetro dañado", "Tarjeta de control"],
+                        solutions: ["Redistribuya carga", "Verifique motor", "Reemplace tacómetro", "Reemplace tarjeta control"],
+                        parts: "Tacómetro W11212745"
+                    },
+                    {
+                        code: "F8",
+                        title: "Sobrellenado",
+                        severity: "high",
+                        description: "El nivel de agua es demasiado alto.",
+                        causes: ["Válvula atascada abierta", "Switch de presión defectuoso", "Tubo de presión tapado", "Tarjeta de control"],
+                        solutions: ["Cierre grifo agua", "Reemplace válvula", "Limpie tubo presión", "Verifique tarjeta"],
+                        parts: "Válvula agua W11096267"
+                    },
+                    {
+                        code: "F10",
+                        title: "Error de Dispenser",
+                        severity: "low",
+                        description: "Problema en el dispensador de detergente.",
+                        causes: ["Motor de dispenser atascado", "Detergente seco bloqueando", "Cableado suelto", "Tarjeta de control"],
+                        solutions: ["Limpie dispenser", "Retire detergente seco", "Revise conexiones", "Verifique señal tarjeta"],
+                        parts: "Motor dispenser W10861667"
+                    },
+                    {
+                        code: "F11",
+                        title: "Error de Comunicación",
+                        severity: "high",
+                        description: "Fallo en comunicación entre módulos.",
+                        causes: ["Cable de comunicación cortado", "Conectores oxidados", "Tarjeta de control dañada", "Interferencia"],
+                        solutions: ["Revise cableado", "Limpie conectores", "Reemplace tarjeta", "Verifique toma tierra"],
+                        parts: "Cable UI W11170645"
+                    },
+                    {
+                        code: "F12",
+                        title: "Error de Táctil",
+                        severity: "medium",
+                        description: "El panel táctil no responde correctamente.",
+                        causes: ["Panel táctil dañado", "Humedad", "Conexiones sueltas", "Interferencia"],
+                        solutions: ["Reemplace panel táctil", "Seque completamente", "Revise conexiones", "Verifique instalación"],
+                        parts: "Panel táctil W11387680"
+                    },
+                    {
+                        code: "F13",
+                        title: "Error de Puerta Lock",
+                        severity: "medium",
+                        description: "La puerta no se bloquea correctamente.",
+                        causes: ["Actuador de puerta dañado", "Mecanismo atascado", "Cableado cortado", "Switch defectuoso"],
+                        solutions: ["Reemplace actuador", "Lubrique mecanismo", "Revise cableado", "Reemplace switch"],
+                        parts: "Actuador puerta W10810403"
+                    },
+                    {
+                        code: "F14",
+                        title: "Error de EEPROM",
+                        severity: "high",
+                        description: "Error en la memoria de la tarjeta.",
+                        causes: ["Memoria corrupta", "Picos de voltaje", "Tarjeta defectuosa", "Error fábrica"],
+                        solutions: ["Reset de fábrica", "Reprograme EEPROM", "Reemplace tarjeta", "Verifique voltaje"],
+                        parts: "Tarjeta control W11419051"
+                    },
+                    {
+                        code: "F15",
+                        title: "Error de Motor Ventilador",
+                        severity: "medium",
+                        description: "El ventilador de secado no funciona.",
+                        causes: ["Motor ventilador quemado", "Obstrucción", "Cableado suelto", "Tarjeta de control"],
+                        solutions: ["Reemplace motor", "Limpie ductos", "Revise conexiones", "Verifique tarjeta"],
+                        parts: "Motor ventilador W10828351"
+                    }
+                ]
+            },
+            "Bosch": {
+                icon: "fa-cog",
+                color: "from-slate-700 to-zinc-800",
+                errors: [
+                    {
+                        code: "E18",
+                        title: "Tiempo de Drenaje Excedido",
+                        severity: "high",
+                        description: "El agua no se drena en el tiempo programado.",
+                        causes: ["Filtro de bomba obstruido", "Manguera de drenaje bloqueada", "Bomba de desagüe defectuosa", "Altura de drenaje excesiva"],
+                        solutions: ["Limpie el filtro de la bomba (panel frontal)", "Verifique manguera de desagüe", "Compruebe funcionamiento de la bomba", "Reduzca altura de instalación"],
+                        parts: "Bomba de desagüe 00145787"
+                    },
+                    {
+                        code: "E23",
+                        title: "Error de la Bomba",
+                        severity: "high",
+                        description: "Fallo en el funcionamiento de la bomba de desagüe.",
+                        causes: ["Bomba bloqueada por objetos", "Motor de bomba quemado", "Cableado cortado", "Tarjeta de control no activa bomba"],
+                        solutions: ["Desarme y limpie la bomba", "Mida resistencia del motor de bomba", "Verifique continuidad de cables", "Verifique voltaje en bornes de bomba"],
+                        parts: "Bomba completa 144978"
+                    },
+                    {
+                        code: "E27",
+                        title: "Error de Nivel de Agua",
+                        severity: "medium",
+                        description: "El nivel de agua no es detectado correctamente.",
+                        causes: ["Switch de presión defectuoso", "Tubo de presión obstruido", "Cámara de presión sucia", "Conexiones sueltas"],
+                        solutions: ["Reemplace el switch de presión", "Limpie tubo y cámara de presión", "Verifique hermeticidad del sistema", "Revise conexiones eléctricas"],
+                        parts: "Presostato 00621501"
+                    },
+                    {
+                        code: "E32",
+                        title: "Desbalanceo de Carga",
+                        severity: "low",
+                        description: "La carga está desbalanceada después de varios intentos.",
+                        causes: ["Carga muy pequeña", "Distribución desigual", "Amortiguadores gastados", "Muelles de suspensión rotos"],
+                        solutions: ["Agregue más prendas", "Redistribuya manualmente", "Reemplace amortiguadores", "Verifique muelles de suspensión"],
+                        parts: "Amortiguador 00448032"
+                    },
+                    {
+                        code: "E16",
+                        title: "Puerta Abierta",
+                        severity: "medium",
+                        description: "La puerta no está cerrada correctamente.",
+                        causes: ["Puerta mal cerrada", "Cerradura defectuosa", "Gancho de puerta roto", "Cableado dañado"],
+                        solutions: ["Cierre firmemente la puerta", "Reemplace cerradura", "Cambie gancho de puerta", "Revise cableado"],
+                        parts: "Cerradura 00629850"
+                    },
+                    {
+                        code: "E17",
+                        title: "Tiempo de Llenado Excedido",
+                        severity: "medium",
+                        description: "El tiempo de llenado es mayor al permitido.",
+                        causes: ["Grifo cerrado", "Presión baja", "Filtro tapado", "Válvula defectuosa"],
+                        solutions: ["Abra grifo", "Verifique presión", "Limpie filtro", "Reemplace válvula"],
+                        parts: "Válvula 00628334"
+                    },
+                    {
+                        code: "E18",
+                        title: "Error de Drenaje",
+                        severity: "high",
+                        description: "Problema en el sistema de drenaje.",
+                        causes: ["Bomba bloqueada", "Manguera doblada", "Filtro sucio", "Altura excesiva"],
+                        solutions: ["Limpie bomba", "Enderece manguera", "Limpie filtro", "Baje altura instalación"],
+                        parts: "Bomba 00145787"
+                    },
+                    {
+                        code: "E19",
+                        title: "Error de Calentador",
+                        severity: "high",
+                        description: "El calentador no funciona correctamente.",
+                        causes: ["Resistencia quemada", "Relé defectuoso", "Termistor dañado", "Cableado suelto"],
+                        solutions: ["Mida resistencia", "Verifique relé", "Reemplace termistor", "Revise conexiones"],
+                        parts: "Resistencia 00265961"
+                    },
+                    {
+                        code: "E20",
+                        title: "Error de Temperatura",
+                        severity: "medium",
+                        description: "La temperatura no es la correcta.",
+                        causes: ["Termistor defectuoso", "Calentador dañado", "Nivel de agua bajo", "Tarjeta de control"],
+                        solutions: ["Reemplace termistor", "Verifique calentador", "Verifique nivel agua", "Reemplace tarjeta"],
+                        parts: "Termistor 00170961"
+                    },
+                    {
+                        code: "E21",
+                        title: "Error de Motor",
+                        severity: "high",
+                        description: "El motor no gira correctamente.",
+                        causes: ["Carbonos gastados", "Motor quemado", "Tarjeta inverter", "Obstrucción mecánica"],
+                        solutions: ["Reemplace carbonos", "Verifique motor", "Reemplace tarjeta", "Libere obstrucción"],
+                        parts: "Motor 00145706"
+                    },
+                    {
+                        code: "E22",
+                        title: "Error de NTC",
+                        severity: "medium",
+                        description: "El sensor de temperatura NTC falla.",
+                        causes: ["NTC abierto", "Cableado cortado", "Conexión suelta", "Tarjeta no lee"],
+                        solutions: ["Reemplace NTC", "Revise cableado", "Ajuste conector", "Verifique tarjeta"],
+                        parts: "NTC 00170961"
+                    },
+                    {
+                        code: "E23",
+                        title: "Error de AquaStop",
+                        severity: "high",
+                        description: "Sistema AquaStop activado por fuga.",
+                        causes: ["Fuga en manguera", "Válvula AquaStop defectuosa", "Desbordamiento", "Sensor de fuga"],
+                        solutions: ["Revise mangueras", "Reemplace válvula", "Verifique nivel", "Reemplace sensor"],
+                        parts: "AquaStop 00263789"
+                    },
+                    {
+                        code: "E24",
+                        title: "Error de Flotador",
+                        severity: "high",
+                        description: "El flotador de protección activado.",
+                        causes: ["Fuga interna", "Flotador atascado", "Base inclinada", "Exceso de espuma"],
+                        solutions: ["Busque fuga", "Libere flotador", "Nivele lavadora", "Use menos detergente"],
+                        parts: "Interruptor flotador 00165259"
+                    },
+                    {
+                        code: "E25",
+                        title: "Error de Turbidez",
+                        severity: "low",
+                        description: "El sensor de turbidez no funciona.",
+                        causes: ["Sensor sucio", "Cableado dañado", "Agua muy turbia", "Sensor defectuoso"],
+                        solutions: ["Limpie sensor", "Revise cableado", "Limpie filtro", "Reemplace sensor"],
+                        parts: "Sensor turbidez 00648177"
+                    },
+                    {
+                        code: "E26",
+                        title: "Error de Puerta",
+                        severity: "medium",
+                        description: "La puerta no se abre o cierra bien.",
+                        causes: ["Mecanismo atascado", "Cerradura dañada", "Gancho roto", "Cableado"],
+                        solutions: ["Lubrique", "Reemplace cerradura", "Cambie gancho", "Revise cables"],
+                        parts: "Cerradura 00629850"
+                    }
+                ]
+            },
+            "Mabe/GE": {
+                icon: "fa-home",
+                color: "from-blue-800 to-slate-900",
+                errors: [
+                    {
+                        code: "E22",
+                        title: "No Llena de Agua",
+                        severity: "medium",
+                        description: "La lavadora no detecta llenado en el tiempo esperado.",
+                        causes: ["Grifos cerrados", "Presión baja de agua", "Válvulas de entrada obstruidas", "Switch de presión atascado"],
+                        solutions: ["Abra ambos grifos completamente", "Limpie filtros de entrada", "Verifique presión mínima 20 PSI", "Sople tubo de presión"],
+                        parts: "Válvula de agua WH13X10029"
+                    },
+                    {
+                        code: "E23",
+                        title: "Problema de Drenaje",
+                        severity: "high",
+                        description: "No se detecta vaciado del agua.",
+                        causes: ["Manguera de drenaje doblada", "Filtro de bomba tapado", "Bomba de desagüe quemada", "Obstrucción en tubería"],
+                        solutions: ["Enderece manguera de desagüe", "Limpie filtro de bomba", "Verifique bomba con multímetro", "Desobstruya tubería de desagüe"],
+                        parts: "Bomba de desagüe WH23X10030"
+                    },
+                    {
+                        code: "E31",
+                        title: "Error de Temperatura",
+                        severity: "medium",
+                        description: "No se alcanza la temperatura seleccionada.",
+                        causes: ["Válvula de agua caliente cerrada", "Termistor defectuoso", "Calentador dañado", "Conexiones sueltas"],
+                        solutions: ["Abra válvula de agua caliente", "Verifique termistor (50K ohms a 25°C)", "Mida resistencia del calentador", "Revise conexiones"],
+                        parts: "Termistor WH12X10413"
+                    },
+                    {
+                        code: "E41",
+                        title: "Puerta Abierta",
+                        severity: "low",
+                        description: "La puerta no está cerrada o no detecta cierre.",
+                        causes: ["Puerta no cerrada bien", "Switch de puerta defectuoso", "Cableado cortado", "Mecanismo de cierre dañado"],
+                        solutions: ["Cierre firmemente la puerta", "Verifique switch con multímetro", "Revise cableado", "Lubrique o repare cierre"],
+                        parts: "Switch de puerta WH10X20846"
+                    },
+                    {
+                        code: "E60",
+                        title: "Error de Motor",
+                        severity: "high",
+                        description: "El motor no funciona correctamente.",
+                        causes: ["Cinturón roto", "Motor quemado", "Capacitor defectuoso", "Tarjeta de control"],
+                        solutions: ["Reemplace cinturón", "Verifique motor", "Reemplace capacitor", "Reemplace tarjeta"],
+                        parts: "Motor WH20X10093"
+                    },
+                    {
+                        code: "E61",
+                        title: "Error de Velocidad",
+                        severity: "high",
+                        description: "El motor no alcanza la velocidad requerida.",
+                        causes: ["Carga desbalanceada", "Motor débil", "Tacómetro dañado", "Tarjeta inverter"],
+                        solutions: ["Redistribuya ropa", "Verifique motor", "Reemplace tacómetro", "Reemplace tarjeta"],
+                        parts: "Tacómetro WH12X10503"
+                    },
+                    {
+                        code: "E62",
+                        title: "Sobrecarga Motor",
+                        severity: "high",
+                        description: "El motor está sobrecargado.",
+                        causes: ["Exceso de ropa", "Ropa enredada", "Rodamientos gastados", "Tensión cinturón"],
+                        solutions: ["Reduzca carga", "Desenrede ropa", "Reemplace rodamientos", "Ajuste cinturón"],
+                        parts: "Rodamiento WH02X10383"
+                    },
+                    {
+                        code: "E63",
+                        title: "Error de Inverter",
+                        severity: "high",
+                        description: "La tarjeta inverter no responde.",
+                        causes: ["Tarjeta quemada", "Sobrecalentamiento", "Picos de voltaje", "Conexiones sueltas"],
+                        solutions: ["Reemplace tarjeta", "Mejore ventilación", "Use estabilizador", "Revise conexiones"],
+                        parts: "Inverter WH12X10504"
+                    },
+                    {
+                        code: "E64",
+                        title: "Error de Comunicación",
+                        severity: "high",
+                        description: "Fallo en comunicación entre módulos.",
+                        causes: ["Cableado dañado", "Conectores sueltos", "Tarjeta principal", "Interferencia"],
+                        solutions: ["Revise cables", "Ajuste conectores", "Reemplace tarjeta", "Verifique tierra"],
+                        parts: "Cable harness WH19X10053"
+                    },
+                    {
+                        code: "E70",
+                        title: "Error de Tecla",
+                        severity: "low",
+                        description: "Una tecla está presionada permanentemente.",
+                        causes: ["Tecla atascada", "Panel dañado", "Humedad", "Tarjeta interfaz"],
+                        solutions: ["Libere tecla", "Seque panel", "Reemplace panel", "Reemplace tarjeta"],
+                        parts: "Panel control WH12X10567"
+                    },
+                    {
+                        code: "E71",
+                        title: "Error de NTC",
+                        severity: "medium",
+                        description: "El sensor de temperatura no responde.",
+                        causes: ["NTC abierto", "Cable cortado", "Conexión suelta", "Tarjeta"],
+                        solutions: ["Reemplace NTC", "Revise cable", "Ajuste conector", "Verifique tarjeta"],
+                        parts: "NTC WH12X10413"
+                    },
+                    {
+                        code: "E80",
+                        title: "Error de Voltaje",
+                        severity: "medium",
+                        description: "El voltaje está fuera de rango.",
+                        causes: ["Voltaje bajo", "Voltaje alto", "Conexiones sueltas", "Instalación deficiente"],
+                        solutions: ["Use estabilizador", "Verifique instalación", "Ajuste conexiones", "Llame electricista"],
+                        parts: "Estabilizador recomendado"
+                    },
+                    {
+                        code: "E90",
+                        title: "Error de EEPROM",
+                        severity: "high",
+                        description: "Error en memoria de configuración.",
+                        causes: ["Memoria corrupta", "Picos voltaje", "Tarjeta defectuosa", "Error fábrica"],
+                        solutions: ["Reset fábrica", "Reprograme", "Reemplace tarjeta", "Verifique voltaje"],
+                        parts: "Tarjeta principal WH12X10566"
+                    },
+                    {
+                        code: "EA1",
+                        title: "Error de Filtro",
+                        severity: "low",
+                        description: "El filtro de entrada está muy sucio.",
+                        causes: ["Sedimento acumulado", "Agua dura", "Falta mantenimiento", "Filtro dañado"],
+                        solutions: ["Limpie filtro", "Use ablandador", "Mantenga regular", "Reemplace filtro"],
+                        parts: "Filtro entrada WH41X10118"
+                    },
+                    {
+                        code: "EA2",
+                        title: "Error de Nivel",
+                        severity: "medium",
+                        description: "El nivel de agua es incorrecto.",
+                        causes: ["Switch presión", "Tubo obstruido", "Válvula atascada", "Fuga"],
+                        solutions: ["Reemplace switch", "Limpie tubo", "Reemplace válvula", "Busque fuga"],
+                        parts: "Presostato WH12X10504"
+                    }
+                ]
+            },
+            "Electrolux": {
+                icon: "fa-bolt",
+                color: "from-amber-600 to-orange-700",
+                errors: [
+                    {
+                        code: "E10",
+                        title: "Problema de Llenado",
+                        severity: "medium",
+                        description: "Tiempo de llenado excedido (más de 8 minutos).",
+                        causes: ["Válvulas de entrada cerradas", "Filtros de entrada tapados", "Presión de agua insuficiente", "Válvula de agua defectuosa"],
+                        solutions: ["Abra válvulas de agua", "Limpie filtros de entrada", "Verifique presión mínima 0.05 MPa", "Reemplace válvula de agua"],
+                        parts: "Válvula de agua 134959340"
+                    },
+                    {
+                        code: "E20",
+                        title: "Error de Drenaje",
+                        severity: "high",
+                        description: "El agua no se drena en el tiempo programado.",
+                        causes: ["Filtro de bomba obstruido", "Manguera de drenaje doblada", "Bomba de desagüe defectuosa", "Tubo de presión obstruido"],
+                        solutions: ["Limpie filtro de bomba", "Enderece manguera de drenaje", "Verifique funcionamiento de bomba", "Limpie tubo de presión"],
+                        parts: "Bomba de desagüe 137221600"
+                    },
+                    {
+                        code: "E40",
+                        title: "Error de Puerta",
+                        severity: "medium",
+                        description: "La puerta no cierra correctamente.",
+                        causes: ["Puerta mal cerrada", "Cerradura defectuosa", "Cableado dañado", "Control no detecta cierre"],
+                        solutions: ["Verifique cierre de puerta", "Reemplace cerradura si es necesario", "Revise cableado", "Verifique señal en tarjeta"],
+                        parts: "Cerradura de puerta 131763202"
+                    },
+                    {
+                        code: "E50",
+                        title: "Error del Motor",
+                        severity: "high",
+                        description: "Fallo en el sistema de accionamiento del motor.",
+                        causes: ["Sobrecarga de motor", "Tarjeta de control dañada", "Motor quemado", "Sensor de velocidad defectuoso"],
+                        solutions: ["Reduzca carga de lavado", "Verifique tarjeta de control", "Mida resistencia de bobinas", "Reemplace sensor de velocidad"],
+                        parts: "Motor 134156400"
+                    },
+                    {
+                        code: "E11",
+                        title: "Llenado Anómalo",
+                        severity: "high",
+                        description: "El llenado es demasiado lento.",
+                        causes: ["Presión muy baja", "Filtro muy tapado", "Válvula dañada", "Manguera doblada"],
+                        solutions: ["Verifique presión", "Limpie filtros", "Reemplace válvula", "Enderece manguera"],
+                        parts: "Válvula 134959340"
+                    },
+                    {
+                        code: "E21",
+                        title: "Drenaje Insuficiente",
+                        severity: "high",
+                        description: "El drenaje es muy lento.",
+                        causes: ["Bomba débil", "Obstrucción parcial", "Manguera alta", "Tubo presión"],
+                        solutions: ["Reemplace bomba", "Limpie obstrucción", "Baje manguera", "Limpie tubo"],
+                        parts: "Bomba 137221600"
+                    },
+                    {
+                        code: "E31",
+                        title: "Error de Temperatura",
+                        severity: "medium",
+                        description: "No se alcanza temperatura correcta.",
+                        causes: ["Resistencia dañada", "Termistor", "Relé", "Agua fría"],
+                        solutions: ["Mida resistencia", "Verifique termistor", "Verifique relé", "Abra agua caliente"],
+                        parts: "Resistencia 134552500"
+                    },
+                    {
+                        code: "E32",
+                        title: "Sobrecalentamiento",
+                        severity: "high",
+                        description: "Temperatura excesiva detectada.",
+                        causes: ["Termistor corto", "Relé atascado", "Tarjeta", "Falta agua"],
+                        solutions: ["Reemplace termistor", "Verifique relé", "Reemplace tarjeta", "Verifique entrada"],
+                        parts: "Termistor 134587700"
+                    },
+                    {
+                        code: "E41",
+                        title: "Puerta Bloqueada",
+                        severity: "medium",
+                        description: "La puerta no se puede abrir.",
+                        causes: ["Agua residual", "Temperatura alta", "Electroimán", "Mecanismo"],
+                        solutions: ["Drene agua", "Espere enfriar", "Verifique electroimán", "Lubrique"],
+                        parts: "Cerradura 131763202"
+                    },
+                    {
+                        code: "E42",
+                        title: "Puerta No Cierra",
+                        severity: "medium",
+                        description: "La puerta no hace contacto.",
+                        causes: ["Gancho roto", "Cerradura", "Alineación", "Cableado"],
+                        solutions: ["Cambie gancho", "Reemplace cerradura", "Ajuste puerta", "Revise cables"],
+                        parts: "Gancho 131763310"
+                    },
+                    {
+                        code: "E51",
+                        title: "Motor Atascado",
+                        severity: "high",
+                        description: "El motor no gira.",
+                        causes: ["Obstrucción", "Rodamientos", "Capacitor", "Tarjeta"],
+                        solutions: ["Retire obstrucción", "Reemplace rodamientos", "Cambie capacitor", "Verifique tarjeta"],
+                        parts: "Capacitor 131212301"
+                    },
+                    {
+                        code: "E52",
+                        title: "Sensor Velocidad",
+                        severity: "high",
+                        description: "El sensor de velocidad no responde.",
+                        causes: ["Sensor dañado", "Imán desprendido", "Cableado", "Distancia"],
+                        solutions: ["Reemplace sensor", "Ajuste imán", "Revise cables", "Ajuste distancia"],
+                        parts: "Sensor 134550800"
+                    },
+                    {
+                        code: "E61",
+                        title: "Error Comunicación",
+                        severity: "high",
+                        description: "Fallo entre tarjetas.",
+                        causes: ["Cable cortado", "Conectores", "Tarjeta display", "Tarjeta principal"],
+                        solutions: ["Cambie cable", "Limpie conectores", "Reemplace display", "Reemplace principal"],
+                        parts: "Cable 134606800"
+                    },
+                    {
+                        code: "E71",
+                        title: "NTC Lavado",
+                        severity: "medium",
+                        description: "Sensor temperatura lavado.",
+                        causes: ["NTC abierto", "Cable", "Conector", "Tarjeta"],
+                        solutions: ["Cambie NTC", "Revise cable", "Ajuste conector", "Verifique tarjeta"],
+                        parts: "NTC 134587700"
+                    },
+                    {
+                        code: "E91",
+                        title: "Error Configuración",
+                        severity: "low",
+                        description: "Error en configuración de fábrica.",
+                        causes: ["EEPROM", "Programación", "Tarjeta", "Voltaje"],
+                        solutions: ["Reprograme", "Reset fábrica", "Cambie tarjeta", "Verifique voltaje"],
+                        parts: "Tarjeta 137006000"
+                    }
+                ]
+            }
+        };
+
+        let currentBrand = null;
+
+        // Inicializar la aplicación
+        document.addEventListener('DOMContentLoaded', () => {
+            renderBrands();
+        });
+
+        function renderBrands() {
+            const grid = document.getElementById('brandGrid');
+            grid.innerHTML = '';
+
+            Object.keys(database).forEach((brand, index) => {
+                const data = database[brand];
+                const card = document.createElement('div');
+                card.className = `brand-card bg-gradient-to-br ${data.color} rounded-2xl p-6 cursor-pointer text-white shadow-xl slide-in`;
+                card.style.animationDelay = `${index * 0.1}s`;
+                card.onclick = () => selectBrand(brand);
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between mb-4">
+                        <i class="fas ${data.icon} text-4xl opacity-80"></i>
+                        <i class="fas fa-chevron-right text-xl opacity-60"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-2">${brand}</h3>
+                    <p class="text-white/90 text-sm">${data.errors.length} códigos de error</p>
+                    <div class="mt-4 flex items-center text-xs text-white/80">
+                        <i class="fas fa-wrench mr-2"></i>
+                        <span>Ver diagnósticos</span>
+                    </div>
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        function selectBrand(brand) {
+            currentBrand = brand;
+            const data = database[brand];
+
+            // Actualizar títulos
+            document.getElementById('currentBrandTitle').textContent = brand;
+            document.getElementById('currentBrandTitleMobile').textContent = brand;
+            document.getElementById('brandIconDisplay').innerHTML = `<i class="fas ${data.icon}"></i>`;
+
+            // Renderizar errores
+            const errorList = document.getElementById('errorList');
+            errorList.innerHTML = '';
+
+            data.errors.forEach((error, index) => {
+                const errorCard = document.createElement('div');
+                errorCard.className = `error-card bg-white rounded-xl p-5 shadow-md cursor-pointer hover:shadow-lg slide-in severity-${error.severity}`;
+                errorCard.style.animationDelay = `${index * 0.1}s`;
+                errorCard.onclick = () => showSolution(error);
+
+                const severityColors = {
+                    high: 'text-red-600 bg-red-50',
+                    medium: 'text-amber-600 bg-amber-50',
+                    low: 'text-emerald-600 bg-emerald-50'
+                };
+
+                const severityLabels = {
+                    high: 'Alta',
+                    medium: 'Media',
+                    low: 'Baja'
+                };
+
+                errorCard.innerHTML = `
+                    <div class="flex items-start justify-between">
+                        <div class="flex-1">
+                            <div class="flex items-center space-x-3 mb-2">
+                                <span class="text-2xl font-bold text-slate-800 font-mono">${error.code}</span>
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold ${severityColors[error.severity]}">
+                                    Gravedad: ${severityLabels[error.severity]}
+                                </span>
+                            </div>
+                            <h3 class="text-lg font-semibold text-slate-800 mb-1">${error.title}</h3>
+                            <p class="text-slate-600 text-sm line-clamp-2">${error.description}</p>
+                        </div>
+                        <div class="ml-4 text-slate-400">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                `;
+
+                errorList.appendChild(errorCard);
+            });
+
+            // Transición de secciones
+            document.getElementById('brandSection').classList.remove('active-section');
+            document.getElementById('brandSection').classList.add('hidden-section');
+            document.getElementById('errorSection').classList.remove('hidden-section');
+            document.getElementById('errorSection').classList.add('active-section');
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showSolution(error) {
+            const solutionContent = document.getElementById('solutionContent');
+            
+            const severityColors = {
+                high: 'border-red-500 bg-red-50 text-red-800',
+                medium: 'border-amber-500 bg-amber-50 text-amber-800',
+                low: 'border-emerald-500 bg-emerald-50 text-emerald-800'
+            };
+
+            const severityLabels = {
+                high: 'Prioridad Alta - Requiere atención inmediata',
+                medium: 'Prioridad Media - Solucionar pronto',
+                low: 'Prioridad Baja - Mantenimiento preventivo'
+            };
+
+            solutionContent.innerHTML = `
+                <div class="mb-6">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <div class="bg-slate-800 text-white px-4 py-2 rounded-lg font-mono text-2xl font-bold">
+                            ${error.code}
+                        </div>
+                        <div>
+                            <h2 class="text-2xl font-bold text-slate-800">${error.title}</h2>
+                            <p class="text-slate-600">${currentBrand}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="p-4 rounded-lg border-l-4 ${severityColors[error.severity]} mb-6">
+                        <div class="flex items-center mb-2">
+                            <i class="fas fa-exclamation-triangle mr-2"></i>
+                            <span class="font-semibold">${severityLabels[error.severity]}</span>
+                        </div>
+                        <p class="text-sm opacity-90">${error.description}</p>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-6 mb-6">
+                    <div class="bg-white rounded-xl p-5 shadow-md border border-slate-100">
+                        <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center">
+                            <i class="fas fa-search text-blue-500 mr-2"></i>
+                            Causas Probables
+                        </h3>
+                        <ul class="space-y-3">
+                            ${error.causes.map(cause => `
+                                <li class="flex items-start text-slate-700">
+                                    <i class="fas fa-times-circle text-red-400 mt-1 mr-3 flex-shrink-0"></i>
+                                    <span>${cause}</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-5 shadow-md border border-slate-100">
+                        <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center">
+                            <i class="fas fa-tools text-green-500 mr-2"></i>
+                            Soluciones
+                        </h3>
+                        <ul class="space-y-3">
+                            ${error.solutions.map(solution => `
+                                <li class="flex items-start text-slate-700">
+                                    <i class="fas fa-check-circle text-green-500 mt-1 mr-3 flex-shrink-0"></i>
+                                    <span>${solution}</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="solution-box rounded-xl p-5 mb-6">
+                    <h3 class="text-lg font-bold text-slate-800 mb-3 flex items-center">
+                        <i class="fas fa-cog text-blue-600 mr-2"></i>
+                        Repuesto Recomendado
+                    </h3>
+                    <div class="flex items-center justify-between bg-white rounded-lg p-4 shadow-sm">
+                        <div>
+                            <p class="font-mono text-blue-600 font-semibold">${error.parts}</p>
+                            <p class="text-sm text-slate-600 mt-1">Número de parte OEM</p>
+                        </div>
+                        <i class="fas fa-barcode text-3xl text-slate-300"></i>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 rounded-xl p-5 border border-slate-200">
+                    <h4 class="font-semibold text-slate-800 mb-2 flex items-center">
+                        <i class="fas fa-lightbulb text-amber-500 mr-2"></i>
+                        Consejo Técnico
+                    </h4>
+                    <p class="text-sm text-slate-600">
+                        Antes de reemplazar piezas, verifique siempre las conexiones eléctricas y el estado de los cables. 
+                        Muchos errores se resuelven con simple mantenimiento preventivo.
+                    </p>
+                </div>
+            `;
+
+            // Transición
+            document.getElementById('errorSection').classList.remove('active-section');
+            document.getElementById('errorSection').classList.add('hidden-section');
+            document.getElementById('solutionSection').classList.remove('hidden-section');
+            document.getElementById('solutionSection').classList.add('active-section');
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goBackToBrands() {
+            document.getElementById('errorSection').classList.remove('active-section');
+            document.getElementById('errorSection').classList.add('hidden-section');
+            document.getElementById('brandSection').classList.remove('hidden-section');
+            document.getElementById('brandSection').classList.add('active-section');
+            currentBrand = null;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goBackToErrors() {
+            document.getElementById('solutionSection').classList.remove('active-section');
+            document.getElementById('solutionSection').classList.add('hidden-section');
+            document.getElementById('errorSection').classList.remove('hidden-section');
+            document.getElementById('errorSection').classList.add('active-section');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
